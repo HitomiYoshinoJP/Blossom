@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Blossom</string>
+    <string name="tagline_atelier">AI &amp; Computer Vision Fit Atelier</string>
+    <string name="nav_atelier">Atelier</string>
+    <string name="nav_scan">CV Scan</string>
+    <string name="nav_passport">Passport</string>
+    <string name="nav_concierge">Concierge</string>
+    <string name="privacy_clothed_badge">Clothed selfie only · Photos never saved or uploaded to storage</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="cd_hero_banner">Blossom atelier measuring tape and silk drapery banner</string>
+    <string name="cd_pose_guide">Clothed front and side mannequin pose alignment guide</string>
+    <string name="cd_capture_shutter">Capture guided selfie</string>
+    <string name="cd_switch_camera">Switch front or rear camera</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_profile_menu">Open calibration and account settings</string>
+    <string name="cd_delete_item">Delete entry</string>
+    <string name="cd_pin_scan">Pin scan as primary size</string>
+    <string name="cd_send_message">Send message to AI Fit Concierge</string>
+</resources>

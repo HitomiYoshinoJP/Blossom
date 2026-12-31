@@ -1,0 +1,234 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared security primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list &&
+             val.size() <= maxItems &&
+             (val.size() == 0 || (val[0] is string && val[0].size() <= 140));
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return (val is int || val is float) && val >= minVal && val <= maxVal;
+    }
+
+    // Entity 1: UserFitProfile validation blueprint
+    function isValidUserFitProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             (!('displayName' in data) || isValidBoundedString(data.displayName, 0, 60)) &&
+             isValidNumberRange(data.heightCm, 120, 220) &&
+             data.unitSystem in ['IMPERIAL', 'METRIC'] &&
+             data.preferredRegion in ['US', 'UK', 'EU', 'FR', 'AU', 'JP'] &&
+             (!('currentBraSize' in data) || isValidBoundedString(data.currentBraSize, 0, 16)) &&
+             isValidStringList(data.fitConcerns, 8) &&
+             (!('frameAnatomy' in data) || data.frameAnatomy in ['STANDARD', 'BROAD_TAPERED']) &&
+             (!('hrtStage' in data) || data.hrtStage in [
+               'NONE', 'STARTING_0_6M', 'DEVELOPING_6_18M', 'MATURING_18_36M', 'ESTABLISHED_36M_PLUS'
+             ]) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // Entity 2: FitScanRecord validation blueprint
+    function isValidFitScanRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             isValidBoundedString(data.usSize, 2, 12) &&
+             isValidBoundedString(data.ukSize, 2, 12) &&
+             isValidBoundedString(data.euSize, 2, 12) &&
+             isValidBoundedString(data.frSize, 2, 12) &&
+             isValidBoundedString(data.auSize, 2, 12) &&
+             isValidBoundedString(data.jpSize, 2, 12) &&
+             isValidBoundedString(data.sisterSizeUp, 2, 12) &&
+             isValidBoundedString(data.sisterSizeDown, 2, 12) &&
+             isValidNumberRange(data.bandInches, 24, 56) &&
+             isValidNumberRange(data.bustInches, 26, 70) &&
+             isValidNumberRange(data.underbustCm, 58, 145) &&
+             isValidNumberRange(data.overbustCm, 65, 180) &&
+             data.confidenceScore is int &&
+             data.confidenceScore >= 0 &&
+             data.confidenceScore <= 100 &&
+             data.captureMode in ['DUAL_VIEW_CV', 'FRONT_SELFIE_CV', 'PHOTO_IMPORT_CV', 'HYBRID_TAPE'] &&
+             data.breastShape in [
+               'TEARDROP', 'ROUND', 'BELL', 'ATHLETIC', 'EAST_WEST',
+               'SIDE_SET', 'RELAXED', 'SLENDER', 'ASYMMETRIC', 'BALANCED'
+             ] &&
+             data.projectionLevel in ['SHALLOW', 'MODERATE', 'PROJECTED', 'VERY_PROJECTED'] &&
+             data.rootWidth in ['NARROW', 'AVERAGE', 'WIDE'] &&
+             data.fullnessBalance in ['FULL_ON_TOP', 'EVEN', 'FULL_ON_BOTTOM'] &&
+             isValidBoundedString(data.aiSummary, 1, 1200) &&
+             isValidStringList(data.recommendedStyles, 6) &&
+             isValidStringList(data.fitDiagnosisNotes, 6) &&
+             isValidBoundedString(data.cvQualitySummary, 0, 300) &&
+             isValidBoundedString(data.userNotes, 0, 500) &&
+             data.pinned is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // Entity 3: BrandFitEntry validation blueprint
+    function isValidBrandFitEntry(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             isValidBoundedString(data.brandName, 1, 60) &&
+             isValidBoundedString(data.styleName, 1, 80) &&
+             isValidBoundedString(data.sizeTried, 2, 12) &&
+             data.bandFit in ['TOO_TIGHT', 'PERFECT', 'TOO_LOOSE'] &&
+             data.cupFit in ['TOO_SMALL', 'PERFECT', 'GAPING'] &&
+             data.comfortRating is int &&
+             data.comfortRating >= 1 &&
+             data.comfortRating <= 5 &&
+             isValidBoundedString(data.notes, 0, 400) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'heightCm', 'unitSystem', 'preferredRegion',
+                         'fitConcerns', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'heightCm', 'unitSystem',
+                         'preferredRegion', 'currentBraSize', 'fitConcerns',
+                         'frameAnatomy', 'hrtStage', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserFitProfile(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidUserFitProfile(incoming(), userId) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'heightCm', 'unitSystem',
+                         'preferredRegion', 'currentBraSize', 'fitConcerns',
+                         'frameAnatomy', 'hrtStage', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /fitScans/{scanId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(scanId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(scanId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'usSize', 'ukSize', 'euSize', 'frSize', 'auSize', 'jpSize',
+                           'sisterSizeUp', 'sisterSizeDown', 'bandInches', 'bustInches',
+                           'underbustCm', 'overbustCm', 'confidenceScore', 'captureMode',
+                           'breastShape', 'projectionLevel', 'rootWidth', 'fullnessBalance',
+                           'aiSummary', 'recommendedStyles', 'fitDiagnosisNotes',
+                           'cvQualitySummary', 'userNotes', 'pinned', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'usSize', 'ukSize', 'euSize', 'frSize', 'auSize', 'jpSize',
+                           'sisterSizeUp', 'sisterSizeDown', 'bandInches', 'bustInches',
+                           'underbustCm', 'overbustCm', 'confidenceScore', 'captureMode',
+                           'breastShape', 'projectionLevel', 'rootWidth', 'fullnessBalance',
+                           'aiSummary', 'recommendedStyles', 'fitDiagnosisNotes',
+                           'cvQualitySummary', 'userNotes', 'pinned', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidFitScanRecord(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidFitScanRecord(incoming(), userId) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(scanId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['userNotes', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['userNotes', 'pinned', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(scanId);
+      }
+
+      match /brandDiary/{entryId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'brandName', 'styleName', 'sizeTried',
+                           'bandFit', 'cupFit', 'comfortRating', 'notes',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'brandName', 'styleName', 'sizeTried',
+                           'bandFit', 'cupFit', 'comfortRating', 'notes',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidBrandFitEntry(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidBrandFitEntry(incoming(), userId) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(entryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'brandName', 'styleName', 'sizeTried',
+                           'bandFit', 'cupFit', 'comfortRating', 'notes', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(entryId);
+      }
+    }
+  }
+}

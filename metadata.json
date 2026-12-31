@@ -1,0 +1,8 @@
+{
+  "name": "Blossom",
+  "description": "A Transgender inclusive app that Instantly and accurately determine your bra size using advanced computer vision and a quick selfie.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

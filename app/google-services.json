@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "714482113870",
+    "project_id": "blossom-519415",
+    "storage_bucket": "blossom-519415.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:714482113870:android:f34570787a0ad47941921f",
+        "android_client_info": {
+          "package_name": "com.aistudio.applet.waapvc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "714482113870-bp8pf71je7deevg0u1fhbtf3vidm48i7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.applet.waapvc",
+            "certificate_hash": "ef2a38399d64a55961d55d7b5a634c8cb776d679"
+          }
+        },
+        {
+          "client_id": "714482113870-dbejinotfnargc498r6lj70nmmcufo7p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.applet.waapvc",
+            "certificate_hash": "9ab856de4efb737c816b39a32cf383cc6e54ee30"
+          }
+        },
+        {
+          "client_id": "714482113870-s8d1auufp58r99snu3dmjrpo8g0ghvsr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCFB-xCChsPVD0nO8ZfEHVvKr8lZT1rz1I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "714482113870-s8d1auufp58r99snu3dmjrpo8g0ghvsr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

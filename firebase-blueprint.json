@@ -1,0 +1,315 @@
+{
+  "entities": {
+    "UserFitProfile": {
+      "title": "UserFitProfile",
+      "description": "User calibration profile storing height anchor, preferred sizing region, unit system, and fit concerns (never photos).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional user display name (0-60 chars)."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "User height in centimeters (120.0 to 220.0) used as biometric computer vision scale reference."
+        },
+        "unitSystem": {
+          "type": "string",
+          "enum": ["IMPERIAL", "METRIC"],
+          "description": "Preferred measurement unit system."
+        },
+        "preferredRegion": {
+          "type": "string",
+          "enum": ["US", "UK", "EU", "FR", "AU", "JP"],
+          "description": "Default international bra sizing standard."
+        },
+        "currentBraSize": {
+          "type": "string",
+          "description": "Optional current bra size worn by user for fit-delta calibration (0-16 chars)."
+        },
+        "fitConcerns": {
+          "type": "array",
+          "description": "Up to 8 selected current bra fit concerns."
+        },
+        "frameAnatomy": {
+          "type": "string",
+          "enum": ["STANDARD", "BROAD_TAPERED"],
+          "description": "Optional ribcage/chest wall proportion calibration (broad/tapered supports trans female and athletic frames)."
+        },
+        "hrtStage": {
+          "type": "string",
+          "enum": ["NONE", "STARTING_0_6M", "DEVELOPING_6_18M", "MATURING_18_36M", "ESTABLISHED_36M_PLUS"],
+          "description": "Optional transgender female HRT breast development stage for growth-aware sizing and cut recommendations."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "heightCm",
+        "unitSystem",
+        "preferredRegion",
+        "fitConcerns",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FitScanRecord": {
+      "title": "FitScanRecord",
+      "description": "Saved biometric and AI bra sizing analysis result stored in the user's Fit Passport (strictly numerical and textual, zero images stored).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "usSize": {
+          "type": "string",
+          "description": "Calculated US bra size."
+        },
+        "ukSize": {
+          "type": "string",
+          "description": "Calculated UK bra size."
+        },
+        "euSize": {
+          "type": "string",
+          "description": "Calculated EU bra size."
+        },
+        "frSize": {
+          "type": "string",
+          "description": "Calculated French bra size."
+        },
+        "auSize": {
+          "type": "string",
+          "description": "Calculated Australian bra size."
+        },
+        "jpSize": {
+          "type": "string",
+          "description": "Calculated Japanese bra size."
+        },
+        "sisterSizeUp": {
+          "type": "string",
+          "description": "Sister size with one band up and one cup down."
+        },
+        "sisterSizeDown": {
+          "type": "string",
+          "description": "Sister size with one band down and one cup up."
+        },
+        "bandInches": {
+          "type": "number",
+          "description": "Estimated snug underbust measurement in inches."
+        },
+        "bustInches": {
+          "type": "number",
+          "description": "Estimated full bust measurement in inches."
+        },
+        "underbustCm": {
+          "type": "number",
+          "description": "Estimated snug underbust measurement in cm."
+        },
+        "overbustCm": {
+          "type": "number",
+          "description": "Estimated full bust measurement in cm."
+        },
+        "confidenceScore": {
+          "type": "integer",
+          "description": "AI + CV composite fit confidence score from 0 to 100."
+        },
+        "captureMode": {
+          "type": "string",
+          "enum": ["DUAL_VIEW_CV", "FRONT_SELFIE_CV", "PHOTO_IMPORT_CV", "HYBRID_TAPE"],
+          "description": "Method used to capture biometric input."
+        },
+        "breastShape": {
+          "type": "string",
+          "enum": [
+            "TEARDROP",
+            "ROUND",
+            "BELL",
+            "ATHLETIC",
+            "EAST_WEST",
+            "SIDE_SET",
+            "RELAXED",
+            "SLENDER",
+            "ASYMMETRIC",
+            "BALANCED"
+          ],
+          "description": "Classified silhouette architecture."
+        },
+        "projectionLevel": {
+          "type": "string",
+          "enum": ["SHALLOW", "MODERATE", "PROJECTED", "VERY_PROJECTED"],
+          "description": "Estimated forward projection profile."
+        },
+        "rootWidth": {
+          "type": "string",
+          "enum": ["NARROW", "AVERAGE", "WIDE"],
+          "description": "Estimated base root width."
+        },
+        "fullnessBalance": {
+          "type": "string",
+          "enum": ["FULL_ON_TOP", "EVEN", "FULL_ON_BOTTOM"],
+          "description": "Estimated vertical fullness distribution."
+        },
+        "aiSummary": {
+          "type": "string",
+          "description": "Editorial couture fit assessment and sizing rationale."
+        },
+        "recommendedStyles": {
+          "type": "array",
+          "description": "Up to 6 recommended bra silhouettes."
+        },
+        "fitDiagnosisNotes": {
+          "type": "array",
+          "description": "Up to 6 specific fit guidance checkpoints."
+        },
+        "cvQualitySummary": {
+          "type": "string",
+          "description": "Summary of computer vision pose and tilt quality telemetry."
+        },
+        "userNotes": {
+          "type": "string",
+          "description": "Personal editable notes added by the user."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether this scan is pinned as the primary Fit Passport reference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "usSize",
+        "ukSize",
+        "euSize",
+        "frSize",
+        "auSize",
+        "jpSize",
+        "sisterSizeUp",
+        "sisterSizeDown",
+        "bandInches",
+        "bustInches",
+        "underbustCm",
+        "overbustCm",
+        "confidenceScore",
+        "captureMode",
+        "breastShape",
+        "projectionLevel",
+        "rootWidth",
+        "fullnessBalance",
+        "aiSummary",
+        "recommendedStyles",
+        "fitDiagnosisNotes",
+        "cvQualitySummary",
+        "userNotes",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BrandFitEntry": {
+      "title": "BrandFitEntry",
+      "description": "User's personal diary log of tried lingerie brands, styles, and real-world fit feedback.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "brandName": {
+          "type": "string",
+          "description": "Brand or fashion house name (1-60 chars)."
+        },
+        "styleName": {
+          "type": "string",
+          "description": "Model or silhouette name (1-80 chars)."
+        },
+        "sizeTried": {
+          "type": "string",
+          "description": "Size tried (2-12 chars)."
+        },
+        "bandFit": {
+          "type": "string",
+          "enum": ["TOO_TIGHT", "PERFECT", "TOO_LOOSE"],
+          "description": "Band fit evaluation."
+        },
+        "cupFit": {
+          "type": "string",
+          "enum": ["TOO_SMALL", "PERFECT", "GAPING"],
+          "description": "Cup volume fit evaluation."
+        },
+        "comfortRating": {
+          "type": "integer",
+          "description": "Overall comfort rating from 1 to 5."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Personal fit impressions (0-400 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "brandName",
+        "styleName",
+        "sizeTried",
+        "bandFit",
+        "cupFit",
+        "comfortRating",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserFitProfile"
+      },
+      "description": "Per-user anthropometric calibration profile and sizing preferences."
+    },
+    "/users/{userId}/fitScans/{scanId}": {
+      "schema": {
+        "$ref": "#/entities/FitScanRecord"
+      },
+      "description": "Per-user chronological Fit Passport records generated by CV + Gemini AI analysis."
+    },
+    "/users/{userId}/brandDiary/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/BrandFitEntry"
+      },
+      "description": "Per-user brand fit journal entries tracking tried bra styles and fit accuracy."
+    }
+  }
+}
